@@ -8,7 +8,8 @@ Turn any phone into a polished remote for your home theatre PC. Scan a QR code t
 
 | Topic | What's covered |
 |---|---|
-| [[Installation]] | `.deb` install, build from source, first-login setup |
+| [[Installation]] | Linux `.deb` / `.rpm` / `.tar.gz`, Windows `.zip`, build from source |
+| [[Phone Setup (PWA)]] | Add Glide to your phone's home screen for an app-like experience |
 | [[Connecting Your Phone]] | How to connect, popup behaviour, reconnecting |
 | [[Controls Reference]] | Every gesture, button, and drawer tab explained |
 | [[App Launcher]] | Configuring which apps appear and how they launch |
@@ -16,7 +17,7 @@ Turn any phone into a polished remote for your home theatre PC. Scan a QR code t
 | [[X11 and Wayland]] | Backend differences, text input, uinput setup |
 | [[Troubleshooting]] | Popup not showing, phone can't connect, input not working |
 | [[Architecture]] | How all the pieces fit together |
-| [[Building from Source]] | Building the `.deb` yourself with Docker |
+| [[Building from Source]] | Building the packages yourself with Docker |
 
 ---
 
@@ -26,23 +27,25 @@ Turn any phone into a polished remote for your home theatre PC. Scan a QR code t
 Your phone (any browser)
         │  WebSocket over LAN
         ▼
-FastAPI server on HTPC  ──▶  pynput (X11) or evdev/uinput (Wayland)
+FastAPI server on HTPC  ──▶  pynput / evdev+uinput / Windows input
         │
         ▼
-GTK3 QR overlay (hides on connect, reappears after 2 h idle)
+QR overlay (GTK3 on Linux · tkinter on Windows)
+hides on connect, reappears after 2 h idle
 ```
 
 - **No cloud.** Everything stays on your local network.
-- **No app.** Standard browser, any OS, any phone.
-- **Auto-detects X11 / Wayland** at startup — no config needed.
-- Runs as a **systemd user service**, starts on login automatically.
+- **No app required.** Standard browser, any OS, any phone.
+- **Installable PWA.** Tap "Add to Home Screen" for an icon and fullscreen experience.
+- **Cross-platform server.** Runs on Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE, and Windows.
+- **Auto-detects X11 / Wayland** on Linux — no config needed.
 
 ---
 
 ## Getting started in 3 steps
 
-1. **Install** — copy the `.deb` to your HTPC and `sudo apt install ./htpc-remote_*.deb`
-2. **Log out and back in** — the QR popup appears on screen
+1. **Install on your HTPC** — download the package for your OS from the [Releases](https://github.com/dnaidoo621/htpc-remote/releases) page
+2. **Log out and back in** (Linux) or the QR window opens automatically (Windows)
 3. **Scan the code** — your phone browser opens and you're in control
 
-See [[Installation]] for the full walkthrough.
+See [[Installation]] for the full walkthrough, and [[Phone Setup (PWA)]] to add Glide to your home screen.

@@ -6,6 +6,7 @@
 
 **Getting started**
 - [[Installation]]
+- [[Phone Setup (PWA)]]
 - [[Connecting Your Phone]]
 
 **Using Glide**

@@ -1,95 +1,119 @@
 # Installation
 
-## Requirements
+All packages are on the [Releases](https://github.com/dnaidoo621/htpc-remote/releases) page. Pick the right one for your OS.
 
-| Requirement | Details |
-|---|---|
-| OS | Pop!\_OS 22.04 or any Debian / Ubuntu ≥ 20.04 |
-| Display server | X11 or Wayland (auto-detected at runtime) |
-| Python | 3.9 or later |
-| Phone | Any browser on the same network — iOS Safari, Android Chrome, etc. |
-
-The following packages are installed automatically as dependencies:
-
-```
-python3-gi  python3-gi-cairo  gir1.2-gtk-3.0  xdotool
-```
-
-Optional but recommended (Wayland text input and brightness control):
-
-```
-wtype  brightnessctl
-```
+| OS | Package | How |
+|---|---|---|
+| Debian / Ubuntu / Pop!\_OS | `.deb` | `sudo apt install ./htpc-remote_*.deb` |
+| Fedora / RHEL / AlmaLinux | `.rpm` | `sudo dnf install ./htpc-remote-*.rpm` |
+| Arch / openSUSE / other Linux | `.tar.gz` | Run `install.sh` inside the archive |
+| Windows 10 / 11 | `.zip` | Run `install-windows.ps1` in PowerShell |
 
 ---
 
-## Option A — Install the pre-built `.deb`
+## Linux — `.deb` (Debian / Ubuntu / Pop!\_OS)
 
-This is the recommended path. You build on your Mac/PC and copy to the HTPC.
-
-**1. Download or build the package**
-
-Grab the latest `.deb` from the [Releases](https://github.com/dnaidoo621/htpc-remote/releases) page, or build it yourself — see [[Building from Source]].
-
-**2. Copy to the HTPC**
+**Requirements:** Python 3.9+, X11 or Wayland display server.
 
 ```bash
-scp htpc-remote_1.0.2_all.deb darren@192.168.1.x:/home/darren/
-```
-
-**3. Install on the HTPC**
-
-```bash
+# Download the .deb from Releases, then:
 sudo apt install ./htpc-remote_1.0.2_all.deb
 ```
 
-The installer (`postinst`) does five things automatically:
+The post-install script automatically:
 
-1. Creates `/opt/htpc-remote/venv` — a Python virtualenv with all pip dependencies
-2. Installs FastAPI, uvicorn, pynput, evdev, qrcode into the venv
-3. Writes a udev rule so the Wayland backend can write to `/dev/uinput`
-4. Runs `systemctl --user --global enable htpc-remote` — enables the service for all users
-5. Starts the service immediately for the currently logged-in session
+1. Creates `/opt/htpc-remote/venv` with all pip dependencies
+2. Installs a udev rule so the Wayland backend can write to `/dev/uinput`
+3. Enables the systemd user service (`htpc-remote.service`) for auto-start on login
+4. Starts the service immediately
 
-**4. Log out and back in**
+Log out and back in once — the QR popup appears within a few seconds.
 
-The QR popup will appear within a few seconds of logging in. You only need to do this once — from now on it starts automatically.
-
----
-
-## Option B — Install from source (no Docker)
-
-If you prefer to skip packaging entirely:
-
-```bash
-git clone https://github.com/dnaidoo621/htpc-remote
-cd htpc-remote
-
-# Create venv and install deps
-python3 -m venv venv --system-site-packages
-source venv/bin/activate
-pip install fastapi uvicorn pynput evdev qrcode[pil] pillow
-
-# Run directly
-python run.py
-```
-
-This skips the systemd service — you'd need to wire that up manually if you want auto-start.
-
----
-
-## Uninstalling
+**Uninstall:**
 
 ```bash
 sudo apt remove htpc-remote
 ```
 
-The `prerm` script stops and disables the service before removal. Your venv at `/opt/htpc-remote/` is also cleaned up.
+**Upgrade:** install the new `.deb` over the old one — the post-install script handles the venv update and service restart.
 
 ---
 
-## Upgrading
+## Linux — `.rpm` (Fedora / RHEL / AlmaLinux / openSUSE)
 
-Same as installing — just run `sudo apt install ./htpc-remote_<new-version>_all.deb`. The `postinst` script handles the venv update and service restart.
+```bash
+sudo dnf install ./htpc-remote-1.0.2-1.noarch.rpm
+# or on openSUSE:
+sudo zypper install ./htpc-remote-1.0.2-1.noarch.rpm
+```
 
-> **Tip:** Always restart the service after upgrading even if the installer does it — `systemctl --user restart htpc-remote` — to be sure the new code is running.
+Same post-install behaviour as the `.deb` — venv, udev rule, systemd service.
+
+**Uninstall:**
+
+```bash
+sudo dnf remove htpc-remote
+```
+
+---
+
+## Linux — `.tar.gz` (Arch / other distros)
+
+```bash
+tar -xf htpc-remote-1.0.2-linux.tar.gz
+cd htpc-remote-1.0.2
+sudo bash install.sh
+```
+
+The installer detects your package manager (`pacman`, `zypper`, `dnf`, or `apt`) and installs the required system packages (Python, GTK3 bindings), then sets up the venv and systemd service.
+
+---
+
+## Windows — `.zip`
+
+**Requirements:** Windows 10 or 11, PowerShell 5.1+. No admin rights needed.
+
+```powershell
+# Extract the zip, then in PowerShell:
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\install-windows.ps1
+```
+
+The installer:
+
+1. Checks for Python 3.9+ (installs via `winget` if missing)
+2. Installs to `%LOCALAPPDATA%\htpc-remote`
+3. Creates a venv and `pip install`s all dependencies
+4. Registers a Task Scheduler task to start Glide at login (no console window)
+5. Starts the server immediately
+
+The QR window appears on screen once the server is running. Close it with the X button — it hides but the server keeps running.
+
+**Managing the Windows service:**
+
+```powershell
+# Stop
+Stop-ScheduledTask -TaskName "htpc-remote"
+
+# Start
+Start-ScheduledTask -TaskName "htpc-remote"
+
+# Remove completely
+Unregister-ScheduledTask -TaskName "htpc-remote" -Confirm:$false
+```
+
+**Logs:** `%LOCALAPPDATA%\htpc-remote\htpc-remote.log`
+
+---
+
+## Build from source
+
+See [[Building from Source]] to build any of the packages yourself using Docker.
+
+---
+
+## After installing
+
+- [[Connecting Your Phone]] — scan the QR code and connect
+- [[Phone Setup (PWA)]] — add Glide to your home screen for an app-like experience
+- [[Configuration]] — change the idle timeout or port
