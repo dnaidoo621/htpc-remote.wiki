@@ -219,6 +219,72 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ---
 
+## "Address already in use" / service active but nothing listening
+
+You have **two** services enabled — typically a per-user unit from the package plus a hand-made system unit — both trying to bind 8765. The loser logs `[Errno 98]` and respawns forever.
+
+```bash
+systemctl is-enabled htpc-remote          # system unit?
+systemctl --user is-enabled htpc-remote   # per-user unit?
+ss -tlnp | grep 8765                      # who actually holds it
+```
+
+Keep one:
+
+```bash
+sudo systemctl --global disable htpc-remote   # keep the system unit
+```
+
+Current packages detect an existing system unit and skip enabling the per-user one. Older versions re-enabled it on every install — one orphan was found still looping after 25 days.
+
+Glide now also fails fast with a clear message instead of leaving the process running with a dead server thread, which is what made the old failure so hard to spot: systemd reported the unit `active` while nothing was listening.
+
+---
+
+## TV tab does nothing
+
+Work through these in order. **Trust only the TV physically reacting** — never an API response.
+
+**First, the boring causes:** is the TV actually switched on? Is the hub powered and in line of sight? A volume command on a sleeping TV looks exactly like a broken integration.
+
+```bash
+curl -s http://localhost:8765/devices     # is the device loaded?
+journalctl -u htpc-remote -f              # warnings while you press
+```
+
+| Symptom | Cause |
+|---|---|
+| `/devices` empty | No config — run Setup from the phone |
+| Buttons do nothing, `learned` empty | Cloud transport failing — check the IoT Core subscription hasn't lapsed |
+| Worked, then stopped after re-pairing the hub | **`local_key` changes on re-pair** — re-run Setup |
+| One specific button does nothing | That key may not exist in your TV's codeset |
+
+---
+
+## Teach never captures anything
+
+Most likely your hub **can send but not report captures** — a common limitation. Symptoms: the capture always times out no matter how long the window or how many presses, and the log shows nothing arriving.
+
+Under the hood, status polling returns error 900 and nothing is ever pushed on DP 202. On one measured device, 150 seconds of listening across confirmed presses produced zero frames.
+
+**Use "Load LG" instead** — it needs no remote at all. For a non-LG TV, add its NEC codes to `KNOWN_CODES` in `server/devices/tuya_ir.py`.
+
+If Teach *did* capture but the button does nothing, the code may have been stored from a buffered earlier press. Tap the button in Teach mode to forget it and try again.
+
+---
+
+## Setup screen problems
+
+| Symptom | Fix |
+|---|---|
+| "wrong or expired code" | Codes last 5 minutes — tap **Show code on TV** again |
+| "setup session expired" | Sessions last 15 minutes — restart Setup |
+| Tuya rejects the credentials | Wrong data centre. Try Central Europe, then Singapore, then Western America |
+| Scan finds no devices | Hub not powered, or not on the same subnet as the HTPC |
+| No remotes listed to pick | Add the TV in the Smart Life app first, then re-run Setup |
+
+---
+
 ## Viewing live logs
 
 ```bash

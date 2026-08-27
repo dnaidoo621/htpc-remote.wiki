@@ -62,6 +62,14 @@
 | `key` | `key` (string) | Press a named key |
 | `text` | `text` | Type a string |
 | `launch` | `app` | Launch an app by name |
+| `device` | `device`, `action` | Fire an action at a TV or other device |
+| `device_learn` | `device`, `action` | Capture a code from a physical remote |
+| `device_seed` | `device`, `brand` | Fill local codes from published NEC values |
+| `device_forget` | `device`, `action` | Drop a stored code |
+
+Server → client: the `connected` frame carries the device list, and `learn` frames report capture progress (`waiting` / `captured` / `timeout` / `seeded` / `error`).
+
+Device commands run in a threadpool, so a cloud round trip never stalls mouse movement on the event loop.
 
 ### `server/state.py` — Shared state
 
@@ -79,6 +87,41 @@ A thread-safe `AppState` object passed to both the FastAPI app and the overlay. 
 - On disconnect, starts an `IDLE_TIMEOUT_SECONDS` countdown (default 7200 s / 2 h)
 - Timer cancels if a device reconnects before it fires
 - Timer fires → shows popup only if `client_count` is still 0
+
+### `server/devices/` — Everything that isn't the HTPC
+
+A second backend family, parallel to `input/`, for TVs and other IR-controlled kit.
+
+**`base.py`** — `DeviceBackend` ABC plus capability flags. Each device declares what it can do:
+
+```python
+capabilities = {"power", "volume", "nav", "media", "input_select", "channel"}
+```
+
+The phone reads those and renders only the matching controls. An IR blaster reports no `pointer`, so its tab shows a d-pad while the PC tab keeps the trackpad — **adding a backend needs no UI changes**.
+
+**`tuya_ir.py`** — Tuya/Smart Life IR blasters, with two transports:
+
+| Transport | Mechanism | When used |
+|---|---|---|
+| Local | DP 201 write over the LAN, DP 202 for captures | Any action with a stored code |
+| Cloud | Tuya key-command API | Everything else, and as fallback |
+
+The local payload shape matters more than it looks:
+
+```json
+{"control":"send_ir","head":"","key1":"1<code>","type":0,"delay":0}
+```
+
+`tinytuya`'s helper omits `delay`, and affected hubs then accept the write, ack it with `retcode=0`, and silently discard it. Glide writes DP 201/202 directly instead.
+
+`seed_known_codes()` fills the local table from published NEC values, so codes can be obtained without any physical remote.
+
+**`__init__.py`** — registry: loads `devices.json`, validates entries, and supports **hot reload** so Setup can add a device without restarting the server.
+
+### `server/setup.py` — In-app configuration
+
+Pairing code (shown on the TV overlay), LAN scan, Tuya account lookup, and atomic `0600` config writing. See [[Adding Devices]].
 
 ### `server/input/` — Input backends
 
