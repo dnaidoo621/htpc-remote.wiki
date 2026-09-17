@@ -1,6 +1,6 @@
 # App Launcher
 
-The Apps drawer tab lets you launch media apps with a single tap. Each button sends a `launch` message over WebSocket; the server resolves it to a shell command and runs it detached from the service process.
+The **Apps** tab lets you launch media apps with a single tap. Each button sends a `launch` message over WebSocket; the server resolves it to a shell command and runs it detached from the service process.
 
 ---
 
@@ -56,7 +56,7 @@ systemctl --user restart htpc-remote
 "vlc": ["vlc", "flatpak run org.videolan.VLC"],
 ```
 
-2. Add a button for it in the Apps drawer in `web/static/glide-controller.jsx`:
+2. Add a button for it in the Apps section in `web/static/glide-controller.jsx`:
 
 ```javascript
 const APPS = [

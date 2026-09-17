@@ -110,11 +110,22 @@ The post-install script runs as root with the package contents already in place:
 
 ## Modifying the UI
 
-The phone UI lives in `web/static/` as JSX files processed in-browser by Babel standalone. Edit them directly — no build step, no npm.
+The phone UI lives in `web/static/` as `.jsx` sources. They're compiled to plain `.js` **once** by `build-web.sh` and the `.js` is what ships — there is no Babel in the browser any more. It used to be: a 3 MB script to parse plus a JSX transpile on every launch, on a phone, and it made startup noticeably slow.
+
+After editing any `.jsx`:
+
+```bash
+./build-web.sh
+```
+
+It uses esbuild via `npx` (pinned; nothing is installed into the project) and needs Node on the machine you build on. The compiled `.js` files are committed, so the packages and a plain checkout need no Node at all.
+
+`build-deb.sh` and `build-rpm.sh` refuse to package if a `.jsx` is newer than its `.js`, so a UI edit can't ship un-rebuilt. (That check is skipped in CI, where a fresh checkout makes mtimes meaningless.)
 
 To test changes locally:
 
 ```bash
+./build-web.sh
 cd web
 python3 -m http.server 8900
 # Open http://localhost:8900?debug=controller in a browser
@@ -122,4 +133,5 @@ python3 -m http.server 8900
 
 URL params for development:
 - `?debug=controller` — loads the controller directly without needing a WebSocket
+- `?tab=media`, `?device=tv&tab=nav` — deep-link straight to a section or device
 - (no param) — loads the connection flow (will show "Connecting…" since there's no WS server)

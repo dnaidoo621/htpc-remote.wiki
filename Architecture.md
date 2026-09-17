@@ -29,7 +29,7 @@
 │  Phone — any browser                                              │
 │                                                                   │
 │  Service Worker  ──▶  (cache-first for UI assets)                 │
-│  ws.js  ──▶  glide-connect.jsx  ──▶  glide-controller.jsx        │
+│  ws.js  ──▶  glide-connect.js  ──▶  glide-controller.js          │
 └───────────────────────────────────────────────────────────────────┘
 ```
 
@@ -149,18 +149,18 @@ def get_backend() -> InputBackend:
 
 ## Phone UI (`web/`)
 
-Built with React 18 + Babel standalone (in-browser JSX transform). All dependencies served locally — no CDN, works fully offline on the LAN.
+Built with React 18. The `.jsx` sources are compiled to plain `.js` at build time by `build-web.sh` (esbuild); the browser never sees JSX or Babel. All dependencies served locally — no CDN, works fully offline on the LAN.
 
 | File | Role |
 |---|---|
-| `index.html` | Entry point — loads React, Babel, ws.js, JSX; registers service worker |
+| `index.html` | Entry point — loads React, ws.js and the compiled UI; registers the service worker and reloads on a genuine new version |
 | `manifest.json` | Web App Manifest — enables PWA install (name, icons, display: standalone) |
 | `sw.js` | Service Worker — cache-first for 14 static assets, pass-through for WS/QR |
 | `static/glide-tokens.css` | Design tokens: OLED dark (`#07090c`), teal accent (`#00C896`) |
 | `static/glide-ui.jsx` | `GIcon` SVG icon set, `GSlider` component, `GlideMark` logo |
 | `static/ws.js` | WebSocket manager — `window.WS` singleton, rAF-batched mouse moves |
 | `static/glide-connect.jsx` | Connection flow UI (connecting → connected → controller) |
-| `static/glide-controller.jsx` | Full controller: trackpad, scroll strip, drawer, keyboard sheet |
+| `static/glide-controller.jsx` | Controller: trackpad, scroll strip, section tabs, device tabs, Teach, keyboard sheet |
 | `static/icons/` | PWA icons: SVG, 192×512 PNG (maskable), Apple touch icon 180×180 |
 
 ### Service Worker cache strategy

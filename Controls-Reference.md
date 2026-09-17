@@ -37,7 +37,7 @@ Three buttons below the trackpad for explicit clicks:
 
 ## Quick-action bar
 
-The bar at the very bottom of the screen has five buttons for the most common actions:
+Under the trackpad, four buttons for the things you want without leaving it:
 
 | Button | Action |
 |---|---|
@@ -45,13 +45,14 @@ The bar at the very bottom of the screen has five buttons for the most common ac
 | ▶ / ⏸ (play/pause) | Toggle play/pause |
 | 🔉 (volume down) | Volume −6 steps |
 | 🔊 (volume up) | Volume +6 steps |
-| ⊞ (grid) | Open the drawer (Media tab) |
 
 ---
 
-## Drawer tabs
+## Section tabs
 
-Swipe up from the handle or tap ⊞ to open the drawer. Four tabs:
+The bar along the bottom switches sections: **Pad · Media · Nav · Apps · Tune**. The strip at the top switches *devices* — PC or any TV you've added (see [[TV and IR Control]]) — and each device has its own section bar. Sections are persistent tabs, not a sheet, so nothing is hidden behind a gesture.
+
+Deep links work too: `?tab=media` opens straight to a section, `?device=tv&tab=nav` straight to the TV. Handy for a home-screen bookmark.
 
 ### Media tab
 

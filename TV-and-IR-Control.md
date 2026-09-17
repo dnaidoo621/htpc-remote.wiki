@@ -93,6 +93,15 @@ Tap **Teach**, tap a button, then press the matching key on your remote pointed 
 
 ---
 
+## What the TV tab looks like
+
+| | | |
+|---|---|---|
+| ![Nav](https://raw.githubusercontent.com/dnaidoo621/htpc-remote/main/docs/screen-phone-tv.png) | ![Media](https://raw.githubusercontent.com/dnaidoo621/htpc-remote/main/docs/screen-phone-tv-media.png) | ![Power](https://raw.githubusercontent.com/dnaidoo621/htpc-remote/main/docs/screen-phone-tv-power.png) |
+| **Nav** — d-pad, Back/Home/Menu, quick row | **Media** — transport, volume, channel | **Power** — discrete On, Toggle, HDMI 1–4 |
+
+Teal dots mark buttons that have a local code stored.
+
 ## Supported actions
 
 Power (toggle **and** discrete on), volume ±, mute, channel ±, d-pad with OK / Back / Home / Menu / Exit, transport (play / pause / stop / rewind / forward), and direct **HDMI 1–4** selection.
