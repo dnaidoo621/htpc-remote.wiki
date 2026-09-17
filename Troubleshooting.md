@@ -219,6 +219,16 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ---
 
+## Keys work in Kodi/browser but not in Stremio, Plex desktop, Spotify (X11)
+
+Those are Chromium/Electron apps, and they **silently drop key events sent through pynput's keyboard controller** while GTK and Qt apps accept them. It looks app-specific because most apps work.
+
+Diagnosed against Stremio's MPRIS `PlaybackStatus`: the same keycode sent via raw XTEST toggled playback; sent via pynput it did nothing. Glide now sends key presses straight to XTEST — update if you're on an older build.
+
+Players with non-standard shortcuts are handled by `_APP_PROFILES` in `server/input/x11.py`, matched on the active window title. Stremio's seek/next/stop are mapped there (`Shift+arrows`, `Shift+N`, `Esc`) because its MPRIS reports state but ignores commands and can't seek.
+
+---
+
 ## "Address already in use" / service active but nothing listening
 
 You have **two** services enabled — typically a per-user unit from the package plus a hand-made system unit — both trying to bind 8765. The loser logs `[Errno 98]` and respawns forever.
